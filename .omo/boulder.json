@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "active_work_id": "promise-archive-mvp-coding",
+  "works": {
+    "promise-archive-mvp-coding": {
+      "work_id": "promise-archive-mvp-coding",
+      "active_plan": ".omo/plans/promise-archive-mvp-coding.md",
+      "plan_name": "promise-archive-mvp-coding",
+      "session_ids": [
+        "codex:019f8838-22e4-7fc0-ab22-fe459a88c886"
+      ],
+      "status": "active",
+      "worktree_path": null
+    }
+  }
+}

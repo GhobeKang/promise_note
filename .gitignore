@@ -1,0 +1,16 @@
+# Local environment configuration
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Local evidence and ignored probes
+.omo/evidence/
+
+# Generated local dependencies and Supabase state
+node_modules/
+.supabase/
+
+supabase/.temp/

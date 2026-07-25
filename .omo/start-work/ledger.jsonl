@@ -1,0 +1,3 @@
+{"event":"work-started","work_id":"promise-archive-mvp-coding","plan":".omo/plans/promise-archive-mvp-coding.md","timestamp":"2026-07-23T00:00:00+09:00"}
+{"event":"task-verified","work_id":"promise-archive-mvp-coding","task":1,"status":"passed","evidence":[".omo/evidence/task-01-repo-bootstrap/happy.log",".omo/evidence/task-01-repo-bootstrap/failure.log",".omo/evidence/verify-task01-task02-foundation-code-review.md"],"timestamp":"2026-07-23T00:00:00+09:00"}
+{"event":"task-verified","work_id":"promise-archive-mvp-coding","task":3,"status":"passed","evidence":[".omo/evidence/task-03-promise-archive-mvp-coding/summary.md",".omo/evidence/verify-task03-fastapi-code-review.md"],"timestamp":"2026-07-23T00:00:00+09:00"}
