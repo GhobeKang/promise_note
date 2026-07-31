@@ -6,11 +6,57 @@ backend/.env
 backend/.env.*
 !backend/.env.example
 
-# Local evidence and ignored probes
+# Agent state, local evidence, and retired review artifacts
+.omo/
+review/
 .omo/evidence/
 
-# Generated local dependencies and Supabase state
+# JavaScript dependencies and build/test output
 node_modules/
-.supabase/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.vite/
 
+# Python caches and local tooling output
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.uv-cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Native mobile build output
+frontend/android/.gradle/
+frontend/android/**/build/
+frontend/android/local.properties
+frontend/ios/Pods/
+frontend/ios/build/
+frontend/ios/DerivedData/
+frontend/ios/**/*.xcuserstate
+frontend/ios/**/*.xcuserdata/
+
+# Local databases, logs, and OS/editor files
+*.log
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated local dependencies and Supabase state
+.supabase/
 supabase/.temp/
+
+# Local secrets and certificates
+*.local
+*.pem
+*.key

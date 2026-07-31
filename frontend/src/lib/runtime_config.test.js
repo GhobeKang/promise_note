@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getRuntimeConfig } from "./runtime_config.js";
+import { get_runtime_config } from "./runtime_config.js";
 
 const valid_environment_values = {
   VITE_FASTAPI_BASE_URL: "http://localhost:8000",
@@ -8,23 +8,43 @@ const valid_environment_values = {
   VITE_SUPABASE_URL: "https://project.supabase.co",
 };
 
-describe("getRuntimeConfig", () => {
+describe("get_runtime_config", () => {
   it("returns only the approved public runtime settings", () => {
-    expect(getRuntimeConfig(valid_environment_values)).toEqual(valid_environment_values);
+    expect(get_runtime_config(valid_environment_values)).toEqual(valid_environment_values);
   });
 
   it("fails closed when required public settings are absent", () => {
-    expect(() => getRuntimeConfig({})).toThrow();
+    expect(() => get_runtime_config({})).toThrow("Runtime configuration is incomplete or invalid.");
   });
 
-  it("rejects service-role configuration without exposing its value", () => {
-    const secret_value = "do-not-leak-this";
+  it("fails closed on malformed public settings without exposing values", () => {
+    const malformed_url = "not-a-valid-url";
 
     expect(() =>
-      getRuntimeConfig({
+      get_runtime_config({
         ...valid_environment_values,
-        VITE_SUPABASE_SERVICE_ROLE_KEY: secret_value,
+        VITE_SUPABASE_URL: malformed_url,
       }),
-    ).toThrow("Runtime configuration must not include Supabase secret credentials.");
+    ).toThrow("Runtime configuration is incomplete or invalid.");
+
+    try {
+      get_runtime_config({
+        ...valid_environment_values,
+        VITE_SUPABASE_URL: malformed_url,
+      });
+    } catch (error) {
+      expect(error.message).not.toContain(malformed_url);
+    }
+  });
+
+  it("returns only whitelisted public settings when other values are present", () => {
+    const private_value = "do-not-leak-this";
+
+    expect(
+      get_runtime_config({
+        ...valid_environment_values,
+        VITE_UNAPPROVED_PRIVATE_VALUE: private_value,
+      }),
+    ).toEqual(valid_environment_values);
   });
 });

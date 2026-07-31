@@ -1,0 +1,15 @@
+.panel { display: grid; gap: var(--space-4); max-width: var(--content-width); width: min(100%, var(--content-width)); }
+.kicker { color: var(--color-terracotta); font-size: var(--font-size-small); font-weight: 700; margin: 0; }
+.title, .subtitle { font-family: "MaruBuri", Georgia, serif; margin: 0; }
+.title { font-size: var(--font-size-observation); line-height: var(--line-height-title); }
+.subtitle { font-size: var(--font-size-body); }
+.copy { color: var(--color-secondary); margin: 0; }
+.template_list, .form, .action_list { display: grid; gap: var(--space-3); margin: 0; padding: 0; }
+.template_button, .action_button { background: var(--color-surface); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-primary); cursor: pointer; display: grid; gap: var(--space-1); min-height: var(--control-height); padding: var(--space-3) var(--space-4); text-align: left; width: 100%; }
+.template_button[aria-pressed="true"] { background: var(--color-accent-soft); border-color: var(--color-terracotta); }
+.template_button:focus-visible,
+.action_button:focus-visible { outline: var(--space-1) solid var(--color-focus); outline-offset: var(--space-1); }
+.template_button span, .action_list span { color: var(--color-secondary); font-size: var(--font-size-small); }
+.action_list { list-style: none; }
+.action_list li { display: grid; gap: var(--space-1); }
+@media (max-width: 480px) { .panel { padding: var(--space-4); } }

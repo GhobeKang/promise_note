@@ -1,0 +1,88 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: astral-sh/setup-uv@v6.3.1
+        with:
+          version: 0.8.17
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: 3.12.1
+      - run: uv sync --project backend --locked --all-groups
+      - run: uv run ruff check .
+        working-directory: backend
+      - run: uv run ruff format --check .
+        working-directory: backend
+      - run: uv run mypy src
+        working-directory: backend
+      - run: uv run pytest -q
+        working-directory: backend
+
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22.23.1
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm run check:unused
+        working-directory: frontend
+      - run: npm run check:react
+        working-directory: frontend
+      - run: npm run test:unit
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+  database:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22.23.1
+          cache: npm
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run db:lint
+      - run: npm exec supabase -- test db --local
+      - if: always()
+        run: npm run db:stop
+
+  contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22.23.1
+          cache: npm
+      - uses: astral-sh/setup-uv@v6.3.1
+        with:
+          version: 0.8.17
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: 3.12.1
+      - run: npm ci
+      - run: uv sync --project backend --locked --all-groups
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run build
+      - run: npm run contract:check
+      - run: npm run scan:secrets
+      - run: npm run scan:dependencies

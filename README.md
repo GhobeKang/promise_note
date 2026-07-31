@@ -24,12 +24,31 @@ npm ci
 npm run db:start
 npm run db:reset
 npm run db:lint
-npm run db:test
+SUPABASE_DB_URL="postgresql://..." npm run db:test
 npm run db:stop
 ```
 
-These commands operate only on the local Supabase stack. Run the frontend and backend commands from their respective directories once those projects are available.
+The database test command runs against the remote Supabase database supplied through SUPABASE_DB_URL; its test fixtures are transaction-scoped and rolled back. Run the frontend and backend commands from their respective directories once those projects are available.
 
+
+### Supabase connection settings
+
+Set backend Supabase values in `backend/.env` using `backend/.env.example`:
+
+```dotenv
+PROMISE_ARCHIVE_SUPABASE_URL=https://your-project-ref.supabase.co
+PROMISE_ARCHIVE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+Set frontend values in `frontend/.env` using `frontend/.env.example`:
+
+```dotenv
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+VITE_FASTAPI_BASE_URL=http://localhost:8000
+```
+
+Do not commit either `.env` file. The backend uses Supabase Auth/JWT and PostgREST; no MySQL connection is used.
 ## Environment conventions
 
 Local environment files are intentionally untracked: `frontend/.env` and `backend/.env`. Use each application’s committed `.env.example` as its documented template when present. Never place credentials, remote project references, access tokens, or service-role keys in this repository.
@@ -37,3 +56,15 @@ Local environment files are intentionally untracked: `frontend/.env` and `backen
 ## Scope exclusions
 
 This repository does not configure a remote deployment, link a hosted Supabase project, submit a mobile app to an app store, or include store signing credentials. Any production deployment or store release is an explicit follow-up owned by the relevant account holder.
+
+The native app currently uses the MVP bundle/application ID `com.promisearchive.app`. A store release may require migration to a user-owned bundle ID, but that decision must be made explicitly and should not be applied silently during local Capacitor sync work.
+## Backend Docker
+
+Build and run the backend locally as a container:
+
+```powershell
+npm run backend:docker:build
+npm run backend:docker:run
+```
+
+The container listens on `http://localhost:8000`. Put backend Supabase settings in `backend/.env`; the run command passes that file into the container. When using the local Supabase stack from inside Docker Desktop, use `http://host.docker.internal:54321` for `PROMISE_ARCHIVE_SUPABASE_URL`.

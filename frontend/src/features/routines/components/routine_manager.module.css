@@ -1,0 +1,129 @@
+.panel,
+.detail_panel {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, var(--content-width));
+}
+
+.kicker {
+  color: var(--color-terracotta);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  margin: 0;
+}
+
+.title,
+.detail_title {
+  font-family: "MaruBuri", Georgia, serif;
+  line-height: var(--line-height-title);
+  margin: 0;
+}
+
+.title {
+  font-size: var(--font-size-observation);
+}
+
+.detail_title {
+  font-size: var(--font-size-body);
+}
+
+.detail_link,
+.record_link {
+  color: var(--color-terracotta);
+  font-weight: 700;
+}
+
+.detail_link:focus-visible,
+.record_link:focus-visible {
+  outline: var(--space-1) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+.routine_list {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.routine_button {
+  background: var(--color-surface);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  color: var(--color-primary);
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  width: 100%;
+}
+
+.routine_button span {
+  color: var(--color-secondary);
+  font-size: var(--font-size-small);
+}
+
+.routine_button:hover {
+  border-color: var(--color-focus);
+}
+
+.routine_button:focus-visible {
+  outline: var(--space-1) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+.detail_panel {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-decorative-ring);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+}
+
+.record_panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.record_title {
+  font-size: var(--font-size-body);
+  margin: 0;
+}
+
+.record_list {
+  display: grid;
+  gap: var(--space-3);
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+}
+
+.record_item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-decorative-ring);
+  border-radius: var(--radius-control);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.record_item span {
+  color: var(--color-secondary);
+  font-size: var(--font-size-small);
+}
+
+.action_row,
+.error_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .action_row,
+  .error_row {
+    display: grid;
+  }
+}

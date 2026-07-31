@@ -1,3 +1,5 @@
 import { setupServer } from "msw/node";
 
-export const test_server = setupServer();
+import { base_handlers } from "./handlers.js";
+
+export const test_server = setupServer(...base_handlers);

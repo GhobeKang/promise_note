@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">약속 기록실</string>
+    <string name="title_activity_main">약속 기록실</string>
+    <string name="package_name">com.promisearchive.app</string>
+    <string name="custom_url_scheme">com.promisearchive.app</string>
+</resources>

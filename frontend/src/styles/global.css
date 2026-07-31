@@ -1,0 +1,11 @@
+﻿@import "./fonts.css";
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+html { min-height: 100%; color-scheme: light; background: var(--color-canvas); }
+body { margin: 0; min-width: 320px; min-height: 100dvh; color: var(--color-primary); background: var(--color-canvas); font-family: "Pretendard", system-ui, sans-serif; font-size: var(--font-size-body); line-height: var(--line-height-body); text-rendering: optimizeLegibility; }
+button, input { font: inherit; }
+button { min-height: var(--control-height); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+#root { min-height: 100dvh; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }

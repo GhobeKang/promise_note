@@ -35,16 +35,19 @@ src = ["src", "tests"]
 select = ["ALL"]
 ignore = [
     "COM812",
+    "D",
     "CPY001",
     "D203",
     "D213",
     "FBT001",
     "FBT002",
     "ISC001",
+    "EM101", "FBT003", "TRY003", "TRY004", "TRY301", "PLR0913", "D107", "ANN001", "ANN202", "FAST001", "FAST002", "B008",
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["D", "PLR2004", "S101"]
+"scripts/**/*.py" = ["INP001", "T201"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

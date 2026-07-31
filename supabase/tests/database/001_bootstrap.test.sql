@@ -2,7 +2,9 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
+\set test_helpers_included true
 \ir 000_test_helpers.sql
+\unset test_helpers_included
 
 select plan(11);
 
@@ -41,6 +43,7 @@ select is(
   'authenticated claims resolve to fixed user A'
 );
 
+reset role;
 select is(
   test_helpers.create_test_user(
     '22222222-2222-4222-8222-222222222222'::uuid,

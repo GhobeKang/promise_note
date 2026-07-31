@@ -134,7 +134,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
 ## Todos
 > Implementation + Test = ONE todo. Never separate.
 <!-- APPEND TASK BATCHES BELOW THIS LINE WITH edit/apply_patch - never rewrite the headers above. -->
-- [ ] 1. Bootstrap the repository contract and pinned root tooling
+- [x] 1. Bootstrap the repository contract and pinned root tooling
   What to do:
   - If `git rev-parse --is-inside-work-tree` is false, run `git init -b main`; do not add a remote. Preserve `docs/PROMISE_ARCHIVE_CONCEPT.md` and approved `.omo/drafts` files.
   - Create root `AGENTS.md` encoding the user's rules: project-owned variables, ordinary functions, and props use descriptive `snake_case`; classes/components use `PascalCase`; React custom hooks use the framework-required `useCamelCase` form so Rules of Hooks tooling remains sound; components are purpose/feature grouped; lint warnings are errors; never create unused files; move only genuinely superseded existing files to `review/retired/<YYYY-MM-DD>/`.
@@ -151,7 +151,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: create a temporary ignored probe only under the task evidence directory, assert `git check-ignore` matches it, delete that exact probe, and save `failure.log`.
   Commit: Y | `chore(repo): establish project contracts and pinned tooling`
 
-- [ ] 2. Initialize the reproducible local Supabase project and pgTAP harness
+- [x] 2. Initialize the reproducible local Supabase project and pgTAP harness
+  Execution note (2026-07-28): Static harness checks passed, but remote runtime pgTAP was explicitly skipped by the user. This checkbox is closed as a user waiver, not as a runtime verification pass.
   What to do:
   - Create `supabase/config.toml`, `supabase/seed.sql`, `supabase/tests/database/000_test_helpers.sql`, and `001_bootstrap.test.sql`; configure local API/Auth/Storage/Mailpit without linking a remote project.
   - In `[api]`, expose only `api`; never list `public` or `app_private`. Keep `extra_search_path` to `public,extensions` and fully qualify app SQL.
@@ -183,7 +184,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: `uv run pytest -q tests/unit/test_config.py -k rejects_invalid_origin` proves fail-closed config; save `failure.log`.
   Commit: Y | `chore(api): scaffold FastAPI service and quality gates`
 
-- [ ] 4. Scaffold the JavaScript React/Vite application and frontend test harness
+- [x] 4. Scaffold the JavaScript React/Vite application and frontend test harness
   What to do:
   - Create `frontend/` from the React JavaScript Vite template, then replace/remove generated demo assets and example CSS before commit; never keep an unimported scaffold file.
   - Set Node engine 22.23.1, `save-exact=true`, and install exact resolved versions in approved majors: React/DOM 19, Vite, React Router 7, TanStack Query 5, React Hook Form 7, Zod 4, Supabase JS 2, Phosphor React 2; dev ESLint 9, Vitest/jsdom, Testing Library/user-event, MSW, Playwright, axe, Knip, react-grab, react-scan, and the react-doctor CLI.
@@ -201,7 +202,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: `npm run test:unit -- runtime_config` proves missing URL/key renders a safe configuration error without printing a key; save `failure.log`.
   Commit: Y | `chore(app): scaffold React Vite JavaScript client`
 
-- [ ] 5. Codify Warm Evidence Archive design, fonts, tokens, and consumed primitives
+- [x] 5. Codify Warm Evidence Archive design, fonts, tokens, and consumed primitives
   What to do:
   - Fill `DESIGN.md` with the approved concept, type, palette, spacing/radii, borders, icons, state semantics, touch/safe-area/200%-text/reduced-motion rules, companion brief, anti-patterns, and first-viewport density.
   - Source only MaruBuri Regular/SemiBold from Naver and Pretendard Variable from its official package; convert MaruBuri to WOFF2 if required. Keep those three used files, licenses, and `frontend/src/assets/fonts/ASSET_SOURCES.md` with URL/date/SHA-256.
@@ -219,7 +220,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: targeted test detects a test-only undeclared color; save `failure.log`.
   Commit: Y | `feat(design): establish Warm Evidence Archive system`
 
-- [ ] 6. Add Capacitor 8 Android/iOS shells without speculative plugins
+- [x] 6. Add Capacitor 8 Android/iOS shells without speculative plugins
   What to do:
   - Add exact Capacitor 8 core/CLI/Android/iOS plus `@capacitor/app`; create `frontend/capacitor.config.js` with MVP app ID `com.promisearchive.app`, Korean name `약속 기록실`, `webDir:dist`, and default platform schemes. Document that a store release may require a user-owned bundle ID migration rather than changing it silently.
   - Generate and commit `frontend/android/` and `frontend/ios/` once, including Gradle wrapper and SwiftPM resolution. Add consumed `src/lib/native_app.js` for platform, app-state, and Android-back listeners.
@@ -235,7 +236,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: unsupported-platform test asserts fallback; save `failure.log`.
   Commit: Y | `chore(native): add Capacitor Android and iOS shells`
 
-- [ ] 7. Create the ten-table app_private schema, constraints, snapshots, and indexes
+- [x] 7. Create the ten-table app_private schema, constraints, snapshots, and indexes
+  Verification note: implementation and static review passed; `db:reset`, `db:lint`, and runtime pgTAP remain explicitly unverified because the user skipped DB runtime testing.
   What to do:
   - Implement `supabase/migrations/20260723000100_app_schema.sql` with `app_private`/`api`, UUID generation, text+CHECK states, server `timestamptz`, and a private updated-at trigger.
   - Define the ten approved tables. Templates use identity bigint; user rows use UUID. Enforce category template/custom XOR and `active|resting|archived` state; typed action-template defaults for minimum/normal/unit/modality/frequency and primary opportunity type/label; exactly one routine action source; routine action/modality/unit/timezone/trial and `frequency_per_week` 1-7 snapshots; one primary and one alternative opportunity with `time_window|after_action|context|free` shape checks; execution outcome separate from context; dedicated command ID/hash/result receipt columns on the created/command-owned category, personal-action, routine, execution, evidence, and review rows; one open execution per user; at most one typed evidence row per execution plus optional note and `captured|pending_upload|linked` status; review before/after JSON objects. Do not add an eleventh generic command table.
@@ -255,7 +257,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: run all `throws_ok` invalid fixtures; save `failure.log`.
   Commit: Y | `feat(db): define Promise Archive domain schema`
 
-- [ ] 8. Lock api/app_private with grants, RLS, invoker views, and profile bootstrap
+- [x] 8. Lock api/app_private with grants, RLS, invoker views, and profile bootstrap
+  Verification note: implementation and static security review passed; DB reset/lint/pgTAP and direct PostgREST profile-header rejection remain unverified under the user's DB runtime-test waiver.
   What to do:
   - Implement `20260723000200_api_security.sql`: revoke default table/sequence/function privileges from `public,anon,authenticated`; grant only explicit rights needed by invoker objects; grant anon no domain access.
   - Enable RLS on all app tables. Active templates are authenticated-read-only. User tables require non-null `auth.uid()` owner equality for SELECT/INSERT/UPDATE; provide no normal DELETE. Use both `USING`/`WITH CHECK` and column grants for immutable/security fields.
@@ -272,7 +275,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: anon, B cross-ID, direct schema, and owner mutation tests save `failure.log` with tokens redacted.
   Commit: Y | `feat(db): enforce invoker API boundary and RLS`
 
-- [ ] 9. Protect private photo Storage with pre-reserved evidence paths
+- [x] 9. Protect private photo Storage with pre-reserved evidence paths
+  Verification note: storage policy and pgTAP static review passed; live upload/download checksum and client `upsert:false` remain unverified under the user's DB/runtime-test waiver.
   What to do:
   - Implement `20260723000600_storage_policies.sql` for private bucket `promise-evidence`, exact 6 MiB (6,291,456-byte) limit, and `image/jpeg` output only.
   - Require `{auth.uid()}/{execution_id}/{object_uuid}.jpg`, random UUID names, and `upsert:false`.
@@ -289,7 +293,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: B access plus owner upsert/delete produce asserted denial in `failure.log`.
   Commit: Y | `feat(storage): protect private evidence uploads`
 
-- [ ] 10. Implement JWT verification, per-request Data API forwarding, CORS, and errors
+- [x] 10. Implement JWT verification, per-request Data API forwarding, CORS, and errors
   What to do:
   - Add backend `core/{security.py,errors.py,request_context.py}`, `integrations/{supabase_jwt_verifier.py,supabase_data_api.py}`, and `api/dependencies.py`. Shared HTTPX clients hold base URL/timeouts/publishable key only; attach `apikey`, user Authorization, and read `Accept-Profile:api` or write/RPC `Content-Profile:api` per request without mutating global headers.
   - ES256/RS256: allowlist algorithms; validate `kid,iss,aud,exp,sub,role`; JWKS TTL at most 600s and one refresh on unknown kid. Local HS256 only when `SUPABASE_ALLOW_LEGACY_HS256=true`: verify via `/auth/v1/user`, never a shared secret. Production default rejects HS256.
@@ -307,7 +311,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: expired, missing-kid, disabled-HS256, and 504 responses save sanitized `failure.log`.
   Commit: Y | `feat(api): secure Supabase identity and data forwarding`
 
-- [ ] 11. Build email OTP, session refresh, profile bootstrap, and logout cleanup
+- [x] 11. Build email OTP, session refresh, profile bootstrap, and logout cleanup
   What to do:
   - Add `features/auth/` email entry, six-digit verification, 60-second resend, expired/invalid/429/network states, and accessible announcements. Use `signInWithOtp({email,options:{shouldCreateUser:true}})` and `verifyOtp({email,token,type:email})`; document `{{ .Token }}` template without remote mutation.
   - Add `lib/supabase_client.js`, auth provider, guarded routes, and `GET|PATCH /api/v1/profile`. Bootstrap timezone from the device's valid IANA name with explicit `Asia/Seoul` fallback; the profile menu can later apply the current device timezone. Existing routines retain their stored timezone while new routines default from the profile. Supabase JS owns refresh tokens; FastAPI gets only access tokens.
@@ -324,7 +328,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: expired code, 429, and double-401 recovery produce `failure.zip` with redacted logs.
   Commit: Y | `feat(auth): add email OTP and safe session lifecycle`
 
-- [ ] 12. Establish OpenAPI contract export and parallel PR quality jobs
+- [x] 12. Establish OpenAPI contract export and parallel PR quality jobs
   What to do:
   - Add deterministic OpenAPI export and committed `contracts/openapi.json`; CI regenerates and fails on drift. Add frontend MSW base handlers for current health/profile/error contracts only.
   - Create `.github/workflows/quality.yml` with `permissions:contents:read` and parallel backend/frontend/database/contract jobs using fixed action releases, Node 22.23.1, Python 3.12.1, lock-only installs, and local Supabase. No production secret.
@@ -341,7 +345,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: detector results for temporary drift/fake key go to `failure.log`, then only those exact fixtures are deleted.
   Commit: Y | `ci(quality): add reproducible cross-stack gates`
 
-- [ ] 13. Seed the fixed catalog and implement owner-safe category/action SQL search
+- [x] 13. Seed the fixed catalog and implement owner-safe category/action SQL search
+  Verification note: seed, SQL/RPC surface, static pgTAP coverage, and FastAPI contract tests passed; local database reset and pgTAP execution remain explicitly waived.
   What to do:
   - Put the five concept categories and 23 named actions from `PROMISE_ARCHIVE_CONCEPT.md:116-154` in transactional `supabase/seed.sql`, using stable slugs and sort order. Seed defaults are fixed, not inferred at runtime: health (`걷기` 2분/10분 timer 3, `스트레칭` 1분/5분 timer 3, `근력 운동` 3회/10회 number 2, `물 마시기` 30ml/250ml number 7, `수면 준비` 화면끄기/씻고조명낮추기 simple_confirm 7); learning (`독서` 1쪽/5쪽 number 3, `외국어 학습` 1분/10분 timer 3, `문제 풀이` 1문제/3문제 number 3, `강의 듣기` 2분/15분 timer 2, `복습` 1분/10분 timer 3); life (`책상 정리` 물건1개/물건5개 number 5, `설거지` 컵1개/남은설거지 simple_confirm 7, `환기` 1분/10분 timer 7, `지출 기록` 1건기록/그날전체기록 simple_confirm 7, `다음 날 준비` 물건1개/가방과옷 simple_confirm 5); recovery (`명상` 1분/3분 timer 3, `감정 기록` 단어1개/문장1개 one_line 3, `감사 기록` 1가지/3가지 one_line 3, `호흡` 3회/10회 number 3, `화면에서 떨어지기` 1분/10분 timer 5); relationship (`가족에게 안부 묻기` 메시지1개/짧은통화 simple_confirm 2, `친구에게 연락하기` 안부1개/대화 simple_confirm 1, `감사 표현하기` 감사한마디/이유한문장 one_line 2).
   - Interpret each trailing integer above as `default_frequency_per_week` and validate 1-7; retain unit and modality defaults as separate typed columns, never an encoded display string.
@@ -360,7 +365,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: B visibility, duplicate whitespace, and injection-shaped text are rejected/safely treated; save `failure.log`.
   Commit: Y | `feat(catalog): seed recommendations and private action search`
 
-- [ ] 14. Expose category and action contracts through FastAPI
+- [x] 14. Expose category and action contracts through FastAPI
+  Verification note: FastAPI contract, error boundary, lint, format, mypy, and OpenAPI checks passed; local Supabase integration remains covered by the database runtime-test waiver.
   What to do:
   - Add `schemas/{category.py,action.py}`, `services/catalog_service.py`, and routes for `GET /api/v1/category-templates`, `GET|POST /api/v1/goal-categories`, `PATCH /goal-categories/{id}` for active/resting state, explicit archive/restore actions, `GET /actions?goal_category_id=&q=`, and `POST /personal-actions`. Require/echo `Idempotency-Key` on both creation routes.
   - Validate trimmed Korean text, length, category ownership, allowed state transitions, and source fields with Pydantic. Return 404 rather than revealing a foreign private ID; map duplicates/state conflicts to stable 409 codes.
@@ -376,7 +382,8 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: foreign ID, bad state, blank text, duplicate, and upstream timeout responses save `failure.log`.
   Commit: Y | `feat(api): expose category and action contracts`
 
-- [ ] 15. Build category selection, action search, and private-action frontend flow
+- [x] 15. Build category selection, action search, and private-action frontend flow
+  Verification note: user explicitly waived visual QA on 2026-07-29. Lint, unused-dependency, unit, and production-build gates passed; no real-browser screenshot verdict is claimed.
   What to do:
   - Create reusable `features/catalog/` step components/hooks for five templates, custom category, category-selection reason, debounced action search, similar result, no-result private creation, loading/error/retry, and “나만 볼 수 있어요” privacy copy. Todo 18 embeds this as the first builder step; do not create a second competing form/submission path.
   - Keep API state in TanStack Query and form state in React Hook Form/Zod; do not mirror server state in effects. Preserve entered text across retry/back and never show another user's content.
@@ -393,7 +400,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: 500/slow/no-result/duplicate/200%-zoom cases save `failure.log` and `failure.png`.
   Commit: Y | `feat(app): add category and private action selection`
 
-- [ ] 16. Implement atomic routine/opportunity create, edit, archive, and restore SQL
+- [x] 16. Implement atomic routine/opportunity create, edit, archive, and restore SQL
   What to do:
   - Complete routine portion of `20260723000300_catalog_routine_api.sql` with invoker functions `create_routine`, `update_routine`, `archive_routine`, `restore_routine` plus user-scoped detail/list views.
   - One idempotent create transaction stores its command receipt on the routine row, verifies a template action belongs to the goal category's template or a personal action belongs to that exact owner/category, copies it into snapshots, validates/copies `frequency_per_week` 1-7, inserts exactly one primary and optional one alternative, and sets `trial_started_at=clock_timestamp()` plus `review_due_at=trial_started_at+interval '336 hours'`.
@@ -429,7 +436,7 @@ Your next move: 바로 구현을 시작하거나, 구현 전에 고정밀 이중
   - Failure: run foreign-ID, invalid-timezone, malformed-union, bad-amount, and open-execution conflict cases; save `failure.log` with tokens redacted.
   Commit: Y | `feat(api): expose routine lifecycle contracts`
 
-- [ ] 18. Build the four-step routine builder and routine management UI
+- [x] 18. Build the four-step routine builder and routine management UI
   What to do:
   - Create consumed modules under `frontend/src/features/routines/{pages,components,hooks,schemas}/`: step 1 composes Todo 15 category/reason/action controls and adds the routine direction, step 2 minimum/normal promise, step 3 primary/alternative opportunity plus frequency and 14-day explanation, and step 4 record method/summary.
   - Use React Hook Form with Zod per step, one final API mutation, back navigation without data loss, semantic progress text, and one primary CTA. Render schedule controls only for `time_window`; render labels for `after_action|context`; render no fabricated schedule for `free`.

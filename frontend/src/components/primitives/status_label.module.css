@@ -1,0 +1,19 @@
+.status_label {
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  line-height: var(--line-height-body);
+  margin: 0;
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+}
+
+.neutral {
+  background: var(--color-accent-soft);
+  color: var(--color-secondary);
+}
+
+.error {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}

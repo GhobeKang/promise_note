@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+  --color-canvas: #f7f2e8;
+  --color-surface: #fffdf8;
+  --color-primary: #26221e;
+  --color-secondary: #61594f;
+  --color-muted: #746a5f;
+  --color-terracotta: #9a4a32;
+  --color-accent-soft: #f0ddd3;
+  --color-decorative-ring: #d3c7b8;
+  --color-control-border: #998a79;
+  --color-focus: #8f3f2b;
+  --color-error: #a13b39;
+  --color-error-surface: #f7e5e2;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --control-height: 48px;
+  --cta-height: 52px;
+  --font-size-small: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-title: clamp(2rem, 6vw, 3rem);
+  --font-size-observation: clamp(1.25rem, 4vw, 1.625rem);
+  --line-height-body: 1.5;
+  --line-height-title: 1.12;
+  --content-width: 680px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --shadow-surface: 0 8px 24px rgb(38 34 30 / 8%);
+}

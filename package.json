@@ -8,7 +8,16 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:lint": "supabase db lint --local --schema app_private,api --level warning --fail-on error",
-    "db:test": "supabase test db --local"
+    "db:test": "node scripts/test-remote-db.mjs",
+    "backend:docker:build": "docker build -f backend/Dockerfile -t promise-archive-backend backend",
+    "backend:docker:run": "docker run --rm -p 8000:8000 --env-file backend/.env promise-archive-backend",
+    "verify": "node scripts/verify.mjs",
+    "check:chromium": "node scripts/check-chromium.mjs",
+    "check:design": "npm --prefix frontend run check:design",
+    "contract:export": "uv run --project backend python backend/scripts/export_openapi.py",
+    "contract:check": "node scripts/check-openapi.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "scan:dependencies": "node scripts/check-loose-dependencies.mjs"
   },
   "devDependencies": {
     "supabase": "2.75.0"

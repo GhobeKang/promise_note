@@ -6,7 +6,7 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["dist/", "node_modules/", "playwright-report/", "test-results/"],
+    ignores: ["dist/", "node_modules/", "android/", "ios/", "playwright-report/", "test-results/"],
   },
   eslint.configs.recommended,
   {

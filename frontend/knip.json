@@ -1,9 +1,8 @@
 {
-  "entry": ["src/main.jsx"],
   "project": ["src/**/*.{js,jsx}"],
   "ignoreDependencies": [
-    "@phosphor-icons/react",
-    "@supabase/supabase-js",
-    "react-hook-form"
+    "@capacitor/android",
+    "@capacitor/cli",
+    "@capacitor/ios"
   ]
 }
