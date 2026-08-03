@@ -37,8 +37,8 @@ describe("email OTP service", () => {
     const invalid_result = await verify_email_otp(invalid_client, "person@example.test", "123456");
     const expired_result = await verify_email_otp(expired_client, "person@example.test", "123456");
 
-    expect(invalid_result.message).toMatch(/not valid/i);
-    expect(expired_result.message).toMatch(/expired/i);
+    expect(invalid_result.message).toMatch(/올바르지/);
+    expect(expired_result.message).toMatch(/만료/);
   });
 
   it("reports rate limiting and rejects a non-six-digit code before verification", async () => {
@@ -50,8 +50,8 @@ describe("email OTP service", () => {
     const send_result = await send_email_otp(supabase_client, "person@example.test");
     const verify_result = await verify_email_otp(supabase_client, "person@example.test", "12");
 
-    expect(send_result.message).toMatch(/too many requests/i);
-    expect(verify_result.message).toMatch(/six-digit/i);
+    expect(send_result.message).toMatch(/너무 많/);
+    expect(verify_result.message).toMatch(/6자리/);
     expect(supabase_client.auth.verifyOtp).not.toHaveBeenCalled();
   });
 });

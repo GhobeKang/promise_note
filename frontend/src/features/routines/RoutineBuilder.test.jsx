@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Capacitor } from "@capacitor/core";
 import { createMemoryRouter, Link, RouterProvider } from "react-router";
@@ -60,7 +60,7 @@ function render_builder_route(action = selected_action, client_overrides = {}) {
       path: "/archive",
       element: (
         <QueryClientProvider client={query_client}>
-          <Link to="/exit">Leave builder</Link>
+          <Link to="/exit">빌더 나가기</Link>
           <RoutineBuilder client={client} enable_navigation_guard selected_action={action} />
         </QueryClientProvider>
       ),
@@ -97,24 +97,24 @@ describe("RoutineBuilder", () => {
     };
     render_builder(null, {}, { catalog_client, on_created });
 
-    expect(await screen.findByRole("heading", { name: "Action direction" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Direction")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(await screen.findByText("Choose or create an action first.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "행동 방향 정하기" })).toBeInTheDocument();
+    expect(screen.getByLabelText("실천 방향")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(await screen.findByText("먼저 행동을 선택하거나 직접 만들어 주세요.")).toBeInTheDocument();
 
-    await user.click(await screen.findByRole("button", { name: /Body/ }));
-    await user.click(screen.getByRole("button", { name: "Continue with this area" }));
-    await user.click(await screen.findByRole("button", { name: /Use Walk/ }));
+    await user.click(await screen.findByRole("radio", { name: /Body/ }));
+    await user.click(screen.getByRole("button", { name: "이 분류로 계속" }));
+    await user.click(await screen.findByRole("button", { name: "Walk 선택" }));
     expect(screen.getByText("A steady base")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(await screen.findByText("Describe when this promise should happen.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(await screen.findAllByText("이 약속을 언제 실천할지 적어 주세요.")).not.toHaveLength(0);
 
-    await user.type(screen.getByLabelText("Direction"), "Walk after lunch");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
+    await user.type(screen.getByLabelText("실천 방향"), "Walk after lunch");
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
     expect(await screen.findByDisplayValue("Walk for one minute")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Back/ }));
+    await user.click(screen.getByRole("button", { name: /이전/ }));
 
-    expect(screen.getByLabelText("Direction")).toHaveValue("Walk after lunch");
+    expect(screen.getByLabelText("실천 방향")).toHaveValue("Walk after lunch");
     expect(screen.getByText("Walk")).toBeInTheDocument();
     expect(on_created).not.toHaveBeenCalled();
   });
@@ -143,15 +143,16 @@ describe("RoutineBuilder", () => {
     const client = render_builder();
 
     expect(await screen.findByDisplayValue("Drink water after breakfast")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
     expect(screen.getByDisplayValue("One careful sip")).toBeInTheDocument();
     expect(screen.getByDisplayValue("A full cup")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(screen.getByDisplayValue("4")).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Add an alternative opportunity" })).toBeChecked();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(screen.getByLabelText("Record method")).toHaveValue("one_line");
-    await user.click(screen.getByRole("button", { name: "Create routine" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(screen.getByLabelText("주당 횟수")).toHaveValue(4);
+    expect(screen.getByRole("radio", { name: "사용함" })).toBeChecked();
+    expect(within(screen.getByRole("group", { name: "대체 기회" })).getByRole("radio", { name: "특정 상황에서" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(screen.getByRole("radio", { name: "한 줄 기록" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "이 약속으로 시작하기" }));
 
     await waitFor(() => expect(client.create_routine).toHaveBeenCalledWith({
       goal_category_id: selected_action.goal_category_id,
@@ -177,11 +178,11 @@ describe("RoutineBuilder", () => {
     window.localStorage.setItem(routine_builder_draft_key, JSON.stringify({ version: 0, values: { direction: "stale" } }));
     const client = render_builder(null);
 
-    expect(await screen.findByText("Choose an action before creating a routine.")).toBeInTheDocument();
+    expect(await screen.findByText("먼저 방향과 행동을 선택해 주세요.")).toBeInTheDocument();
     expect(window.localStorage.getItem(routine_builder_draft_key)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
 
-    expect(await screen.findByText("Choose or create an action first.")).toBeInTheDocument();
+    expect(await screen.findByText("먼저 행동을 선택하거나 직접 만들어 주세요.")).toBeInTheDocument();
     expect(client.create_routine).not.toHaveBeenCalled();
   });
 
@@ -189,18 +190,18 @@ describe("RoutineBuilder", () => {
     const user = userEvent.setup();
     const client = render_builder(template_action);
 
-    await user.type(await screen.findByLabelText("Direction"), "Read before bed");
+    await user.type(await screen.findByLabelText("실천 방향"), "Read before bed");
     await waitFor(() => {
       const draft = JSON.parse(window.localStorage.getItem(routine_builder_draft_key));
       expect(draft.values.direction).toBe("Read before bed");
     });
 
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(screen.getByLabelText("Frequency per week")).toHaveValue(5);
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(screen.getByLabelText("Record method")).toHaveValue("one_line");
-    await user.click(screen.getByRole("button", { name: "Create routine" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(screen.getByLabelText("주당 횟수")).toHaveValue(5);
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    expect(screen.getByRole("radio", { name: "한 줄 기록" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "이 약속으로 시작하기" }));
 
     await waitFor(() => expect(client.create_routine).toHaveBeenCalledWith({
       goal_category_id: template_action.goal_category_id,
@@ -235,7 +236,7 @@ describe("RoutineBuilder", () => {
     Capacitor.Plugins.Preferences = preferences;
     render_builder();
 
-    await user.type(await screen.findByLabelText("Direction"), "Drink water after breakfast");
+    await user.type(await screen.findByLabelText("실천 방향"), "Drink water after breakfast");
 
     await waitFor(() => {
       expect(preferences.set).toHaveBeenCalledWith({
@@ -279,10 +280,10 @@ describe("RoutineBuilder", () => {
     const client = render_builder();
 
     expect(await screen.findByDisplayValue("Drink water after breakfast")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Create routine" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "이 약속으로 시작하기" }));
 
     await waitFor(() => expect(client.create_routine).toHaveBeenCalledOnce());
     await waitFor(() => expect(preferences.remove).toHaveBeenCalledWith({ key: routine_builder_draft_key }));
@@ -293,17 +294,17 @@ describe("RoutineBuilder", () => {
     const user = userEvent.setup();
     render_builder_route();
 
-    await user.type(await screen.findByLabelText("Direction"), "Drink water after breakfast");
-    await user.click(screen.getByRole("link", { name: "Leave builder" }));
+    await user.type(await screen.findByLabelText("실천 방향"), "Drink water after breakfast");
+    await user.click(screen.getByRole("link", { name: "빌더 나가기" }));
 
-    expect(await screen.findByRole("heading", { name: "Discard routine draft?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "루틴 초안을 버릴까요?" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Outside builder" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Stay here" }));
-    expect(screen.queryByRole("heading", { name: "Discard routine draft?" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "계속 작성하기" }));
+    expect(screen.queryByRole("heading", { name: "루틴 초안을 버릴까요?" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "Leave builder" }));
-    await user.click(await screen.findByRole("button", { name: "Discard and leave" }));
+    await user.click(screen.getByRole("link", { name: "빌더 나가기" }));
+    await user.click(await screen.findByRole("button", { name: "버리고 나가기" }));
 
     expect(await screen.findByRole("heading", { name: "Outside builder" })).toBeInTheDocument();
     expect(window.localStorage.getItem(routine_builder_draft_key)).toBeNull();
@@ -313,7 +314,7 @@ describe("RoutineBuilder", () => {
     const user = userEvent.setup();
     render_builder_route();
 
-    await user.type(await screen.findByLabelText("Direction"), "Drink water after breakfast");
+    await user.type(await screen.findByLabelText("실천 방향"), "Drink water after breakfast");
     const unload_event = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(unload_event);
 
@@ -324,12 +325,12 @@ describe("RoutineBuilder", () => {
     const user = userEvent.setup();
     render_builder({ ...selected_action, frequency_per_week: 8 });
 
-    await user.type(await screen.findByLabelText("Direction"), "Drink water after breakfast");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
+    await user.type(await screen.findByLabelText("실천 방향"), "Drink water after breakfast");
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
 
-    expect(await screen.findByText("Use a weekly frequency from 1 to 7.")).toBeInTheDocument();
+    expect(await screen.findAllByText("주당 횟수는 1부터 7까지 입력해 주세요.")).not.toHaveLength(0);
   });
 
   it("preserves values for review-required creation and allows editing before retry", async () => {
@@ -341,22 +342,22 @@ describe("RoutineBuilder", () => {
         .mockResolvedValueOnce({ id: "33333333-3333-4333-8333-333333333333", state: "active" }),
     });
 
-    await user.type(await screen.findByLabelText("Direction"), "Drink water after breakfast");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.clear(screen.getByLabelText("Minimum promise"));
-    await user.type(screen.getByLabelText("Minimum promise"), "One careful sip");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Create routine" }));
+    await user.type(await screen.findByLabelText("실천 방향"), "Drink water after breakfast");
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.clear(screen.getByLabelText("최소 약속"));
+    await user.type(screen.getByLabelText("최소 약속"), "One careful sip");
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "이 약속으로 시작하기" }));
 
-    expect(await screen.findByRole("heading", { name: "Review routine before retry" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "다시 시도하기 전에 약속을 확인하세요" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("One careful sip")).toBeInTheDocument();
 
-    await user.clear(screen.getByLabelText("Minimum promise"));
-    await user.type(screen.getByLabelText("Minimum promise"), "Two careful sips");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Create routine" }));
+    await user.clear(screen.getByLabelText("최소 약속"));
+    await user.type(screen.getByLabelText("최소 약속"), "Two careful sips");
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다시 저장하기" }));
 
     await waitFor(() => expect(client.create_routine).toHaveBeenCalledTimes(2));
     expect(client.create_routine.mock.calls[1][0]).toMatchObject({
@@ -388,13 +389,13 @@ describe("RoutineBuilder", () => {
       },
     });
 
-    expect(await screen.findByRole("heading", { name: "Review routine before retry" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "다시 시도하기 전에 약속을 확인하세요" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("One careful sip")).toBeInTheDocument();
-    await user.clear(screen.getByLabelText("Minimum promise"));
-    await user.type(screen.getByLabelText("Minimum promise"), "Two careful sips");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    await user.click(screen.getByRole("button", { name: "Create routine" }));
+    await user.clear(screen.getByLabelText("최소 약속"));
+    await user.type(screen.getByLabelText("최소 약속"), "Two careful sips");
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
+    await user.click(screen.getByRole("button", { name: "다시 저장하기" }));
 
     await waitFor(() => expect(on_submit).toHaveBeenCalledWith(expect.objectContaining({
       direction: "Drink water after breakfast",
@@ -415,12 +416,12 @@ describe("RoutineBuilder", () => {
     }));
     const client = render_builder(null);
 
-    expect(await screen.findByText("Choose an action before creating a routine.")).toBeInTheDocument();
+    expect(await screen.findByText("먼저 방향과 행동을 선택해 주세요.")).toBeInTheDocument();
     expect(screen.queryByDisplayValue("stale direction")).not.toBeInTheDocument();
     expect(window.localStorage.getItem(routine_builder_draft_key)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Next step" }));
+    await user.click(screen.getByRole("button", { name: "다음 단계" }));
 
-    expect(await screen.findByText("Choose or create an action first.")).toBeInTheDocument();
+    expect(await screen.findByText("먼저 행동을 선택하거나 직접 만들어 주세요.")).toBeInTheDocument();
     expect(client.create_routine).not.toHaveBeenCalled();
   });
 
@@ -434,7 +435,7 @@ describe("RoutineBuilder", () => {
     }));
     render_builder(null);
 
-    expect(await screen.findByText("Choose an action before creating a routine.")).toBeInTheDocument();
+    expect(await screen.findByText("먼저 방향과 행동을 선택해 주세요.")).toBeInTheDocument();
     expect(screen.queryByDisplayValue("stale template direction")).not.toBeInTheDocument();
     expect(window.localStorage.getItem(routine_builder_draft_key)).toBeNull();
   });
@@ -449,7 +450,7 @@ describe("RoutineBuilder", () => {
     }));
     render_builder(null);
 
-    expect(await screen.findByText("Choose an action before creating a routine.")).toBeInTheDocument();
+    expect(await screen.findByText("먼저 방향과 행동을 선택해 주세요.")).toBeInTheDocument();
     expect(screen.queryByDisplayValue("stale personal direction")).not.toBeInTheDocument();
     expect(window.localStorage.getItem(routine_builder_draft_key)).toBeNull();
   });

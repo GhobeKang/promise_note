@@ -27,14 +27,14 @@ export const initial_values = {
   record_method: default_record_method,
 };
 
-export const step_titles = ["Action direction", "Promise size", "Opportunity and frequency", "Record and summary"];
+export const step_titles = ["행동 방향 정하기", "약속 크기 정하기", "기회와 빈도 정하기", "기록 방식 정하기"];
 
 export const record_methods = [
-  { value: "simple_confirm", label: "Simple confirm" },
-  { value: "one_line", label: "One-line note" },
-  { value: "photo", label: "Photo" },
-  { value: "timer", label: "Timer" },
-  { value: "number", label: "Number" },
+  { value: "simple_confirm", label: "간단 확인" },
+  { value: "one_line", label: "한 줄 기록" },
+  { value: "photo", label: "사진" },
+  { value: "timer", label: "타이머" },
+  { value: "number", label: "숫자" },
 ];
 
 const record_method_values = record_methods.map((record_method) => record_method.value);

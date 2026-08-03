@@ -1,5 +1,6 @@
 {
-  "project": ["src/**/*.{js,jsx}"],
+  "entry": ["e2e/**/*.spec.js"],
+  "project": ["src/**/*.{js,jsx}", "e2e/**/*.js"],
   "ignoreDependencies": [
     "@capacitor/android",
     "@capacitor/cli",

@@ -36,10 +36,14 @@ describe("CatalogFlow action selection", () => {
     const on_action_selected = vi.fn();
     render_catalog(on_action_selected);
 
-    await user.click(await screen.findByRole("button", { name: /Body/ }));
-    await user.click(screen.getByRole("button", { name: "Continue with this area" }));
-    const action_button = await screen.findByRole("button", { name: /Use Walk/ });
+    expect(await screen.findByText("Body")).toBeInTheDocument();
+    expect(screen.getByText("A steady base")).toBeInTheDocument();
+    await user.click(await screen.findByRole("radio", { name: "Body" }));
+    await user.click(screen.getByRole("button", { name: "이 분류로 계속" }));
+    const action_button = await screen.findByRole("button", { name: "Walk 선택" });
     expect(action_button).toHaveAccessibleDescription("Walk for one minute");
+    expect(screen.getByText("Walk")).toBeInTheDocument();
+    expect(screen.getByText("Walk for ten minutes")).toBeInTheDocument();
     await user.click(action_button);
 
     await waitFor(() => expect(on_action_selected).toHaveBeenCalledWith({

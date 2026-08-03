@@ -2,7 +2,6 @@ import { ArrowLeft, CheckCircle } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
 
 import { Button } from "../../../components/primitives/Button.jsx";
 import { StatusLabel } from "../../../components/primitives/StatusLabel.jsx";
@@ -15,101 +14,21 @@ import {
   build_update_payload,
   builder_initial_values,
   initial_values,
-  record_methods,
   step_titles,
 } from "../routine_builder_schema.js";
 import { create_routine } from "../routine_client.js";
-import { OpportunityFields, PromiseSizeFields, RecordAndSummary } from "./RoutineBuilderFields.jsx";
+import { OpportunityFields } from "./builder_fields/opportunity/OpportunityFields.jsx";
+import { RecordAndSummary } from "./builder_fields/record/RecordAndSummary.jsx";
+import { PromiseSizeFields } from "./RoutineBuilderFields.jsx";
 import { RoutineBuilderNavigationGuard } from "./RoutineBuilderNavigationGuard.jsx";
+import {
+  normalize_record_method,
+  normalize_selected_action,
+  review_required_message,
+  review_required_step_index,
+  validate_routine_builder_step,
+} from "./routine_builder_validation.js";
 import builder_styles from "./routine_builder.module.css";
-
-const record_method_values = record_methods.map((record_method) => record_method.value);
-const review_required_step_index = 1;
-const review_required_message = "Review the saved promise details, adjust anything that changed, then retry.";
-
-const selected_action_schema = z.looseObject({
-  action_id: z.union([z.string().trim().min(1), z.number()]),
-  action_name: z.string().trim().min(1),
-  action_source: z.enum(["template", "personal"]),
-  goal_category_id: z.string().trim().min(1),
-});
-
-const step_schemas = [
-  z.object({
-    selected_action: selected_action_schema.nullable().refine((action) => action !== null, "Choose or create an action first."),
-    direction: z.string().trim().min(1, "Describe when this promise should happen."),
-  }),
-  z.object({
-    minimum_text: z.string().trim().min(1, "Keep both promise sizes filled."),
-    normal_text: z.string().trim().min(1, "Keep both promise sizes filled."),
-  }),
-  z.object({
-    alternative_after_action: z.string(),
-    alternative_context: z.string(),
-    alternative_enabled: z.boolean(),
-    alternative_local_time: z.string(),
-    alternative_opportunity_label: z.string(),
-    alternative_opportunity_type: z.string(),
-    alternative_weekday: z.string(),
-    alternative_window_minutes: z.string(),
-    frequency_per_week: z.string().refine((frequency_per_week) => {
-      const parsed_frequency = Number(frequency_per_week);
-      return Number.isInteger(parsed_frequency) && parsed_frequency >= 1 && parsed_frequency <= 7;
-    }, "Use a weekly frequency from 1 to 7."),
-    primary_after_action: z.string(),
-    primary_context: z.string(),
-    primary_local_time: z.string(),
-    primary_opportunity_label: z.string(),
-    primary_opportunity_type: z.string(),
-    primary_weekday: z.string(),
-    primary_window_minutes: z.string(),
-  }).superRefine((values, context) => {
-    add_opportunity_issue(values, context, "primary", "Complete the primary opportunity.");
-    if (values.alternative_enabled) {
-      add_opportunity_issue(values, context, "alternative", "Complete the alternative opportunity.");
-    }
-  }),
-  z.object({
-    record_method: z.enum(record_method_values, "Choose a record method."),
-  }),
-];
-
-function is_complete_opportunity(values, prefix) {
-  const opportunity_type = values[`${prefix}_opportunity_type`];
-  if (opportunity_type === "time_window") {
-    return values[`${prefix}_weekday`] !== "" && values[`${prefix}_local_time`] !== "" && values[`${prefix}_window_minutes`] !== "";
-  }
-  if (opportunity_type === "after_action") {
-    return values[`${prefix}_opportunity_label`].trim() !== "" && values[`${prefix}_after_action`].trim() !== "";
-  }
-  if (opportunity_type === "context") {
-    return values[`${prefix}_opportunity_label`].trim() !== "" && values[`${prefix}_context`].trim() !== "";
-  }
-  return true;
-}
-
-function add_opportunity_issue(values, context, prefix, message) {
-  if (is_complete_opportunity(values, prefix)) {
-    return;
-  }
-  context.addIssue({ code: "custom", message, path: [`${prefix}_opportunity_type`] });
-}
-
-function normalize_record_method(record_method) {
-  if (record_method_values.includes(record_method)) {
-    return record_method;
-  }
-  return "simple_confirm";
-}
-
-function normalize_selected_action(action) {
-  return {
-    ...action,
-    action_id: String(action.action_id ?? action.id),
-    action_name: action.action_name ?? action.name,
-    action_source: action.action_source ?? action.source,
-  };
-}
 
 export function RoutineBuilder({
   catalog_client,
@@ -208,16 +127,11 @@ export function RoutineBuilder({
   }
 
   function validate_step() {
-    const result = step_schemas[step_index].safeParse(form.getValues());
-    if (result.success) {
-      return "";
+    const step_error = validate_routine_builder_step(step_index, form.getValues());
+    if (step_error.field_name !== "") {
+      form.setError(step_error.field_name, { message: step_error.message });
     }
-    const issue = result.error.issues[0];
-    const field_name = issue.path[0];
-    if (typeof field_name === "string") {
-      form.setError(field_name, { message: issue.message });
-    }
-    return issue.message;
+    return step_error.message;
   }
 
   function go_next() {
@@ -238,29 +152,31 @@ export function RoutineBuilder({
     create_mutation.mutate(review_context === null ? build_create_payload(values) : values);
   }
 
-  const title = is_reviewing_after_rejection ? "Review routine before retry" : step_titles[step_index];
+  const form_errors = form.formState.errors;
+  const title = is_reviewing_after_rejection ? "다시 시도하기 전에 약속을 확인하세요" : step_titles[step_index];
+  const submit_label = is_reviewing_after_rejection || review_context !== null ? "다시 저장하기" : "이 약속으로 시작하기";
 
   return (
     <>
       <Surface class_name={builder_styles.panel} labelled_by="routine-builder-title">
-        <p className={builder_styles.kicker}>Routine builder</p>
+        <p className={builder_styles.kicker}>새 약속</p>
         <h2 className={builder_styles.title} id="routine-builder-title">{title}</h2>
-        <p className={builder_styles.step_label}>Step {step_index + 1} of {step_titles.length}</p>
+        <p className={builder_styles.step_label}>{step_index + 1} / {step_titles.length}단계</p>
         <ActionSummary active_action={active_action} />
         {step_index === 0 ? (
           <div className={builder_styles.step_one}>
             {active_action === null ? <CatalogFlow client={catalog_client} is_embedded on_action_selected={select_action} /> : null}
-            <TextField id="routine-direction" label="Direction" onChange={(event) => update_value("direction", event.target.value)} value={values.direction} />
+            <TextField error_message={form_errors.direction?.message} id="routine-direction" label="실천 방향" onChange={(event) => update_value("direction", event.target.value)} value={values.direction} />
           </div>
         ) : null}
-        {step_index === 1 ? <PromiseSizeFields update_value={update_value} values={values} /> : null}
-        {step_index === 2 ? <OpportunityFields update_value={update_value} values={values} /> : null}
-        {step_index === 3 ? <RecordAndSummary update_value={update_value} values={values} /> : null}
+        {step_index === 1 ? <PromiseSizeFields form_errors={form_errors} update_value={update_value} values={values} /> : null}
+        {step_index === 2 ? <OpportunityFields form_errors={form_errors} update_value={update_value} values={values} /> : null}
+        {step_index === 3 ? <RecordAndSummary form_errors={form_errors} update_value={update_value} values={values} /> : null}
         {error_message !== "" ? <StatusLabel tone="error">{error_message}</StatusLabel> : null}
-        {create_mutation.isError && create_mutation.error?.error_code !== "review_required" ? <StatusLabel tone="error">The routine could not be saved. Check the details and try again.</StatusLabel> : null}
+        {create_mutation.isError && create_mutation.error?.error_code !== "review_required" ? <StatusLabel tone="error">약속을 저장하지 못했습니다. 내용을 확인한 뒤 다시 시도해 주세요.</StatusLabel> : null}
         <div className={builder_styles.actions}>
-          <Button disabled={step_index === 0 || create_mutation.isPending} on_click={() => set_step_index((current_step) => current_step - 1)} variant="secondary"><ArrowLeft aria-hidden="true" weight="bold" /> Back</Button>
-          {step_index < step_titles.length - 1 ? <Button on_click={go_next}>Next step</Button> : <Button disabled={create_mutation.isPending} on_click={submit_routine}><CheckCircle aria-hidden="true" weight="bold" /> Create routine</Button>}
+          <Button disabled={step_index === 0 || create_mutation.isPending} on_click={() => set_step_index((current_step) => current_step - 1)} variant="secondary"><ArrowLeft aria-hidden="true" weight="bold" /> 이전</Button>
+          {step_index < step_titles.length - 1 ? <Button on_click={go_next}>다음 단계</Button> : <Button disabled={create_mutation.isPending} on_click={submit_routine}><CheckCircle aria-hidden="true" weight="bold" /> {submit_label}</Button>}
         </div>
       </Surface>
       {enable_navigation_guard ? <RoutineBuilderNavigationGuard clear_draft={clear_draft} is_dirty={is_dirty} /> : null}
@@ -271,14 +187,14 @@ export function RoutineBuilder({
 
 function ActionSummary({ active_action }) {
   if (active_action === null) {
-    return <StatusLabel>Choose an action before creating a routine.</StatusLabel>;
+    return <StatusLabel>먼저 방향과 행동을 선택해 주세요.</StatusLabel>;
   }
 
   return (
     <p className={builder_styles.summary}>
-      <span><strong>Area</strong>{active_action.goal_category_name ?? "Selected area"}</span>
-      {active_action.goal_category_reason ? <span><strong>Why</strong>{active_action.goal_category_reason}</span> : null}
-      <span><strong>Action</strong>{active_action.action_name}</span>
+      <span><strong>영역</strong>{active_action.goal_category_name ?? "선택한 영역"}</span>
+      {active_action.goal_category_reason ? <span><strong>이유</strong>{active_action.goal_category_reason}</span> : null}
+      <span><strong>행동</strong>{active_action.action_name}</span>
       <span>{active_action.minimum_text}</span>
     </p>
   );

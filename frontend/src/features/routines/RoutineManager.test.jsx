@@ -42,6 +42,14 @@ const reading_routine = {
   normal_text: "Read ten pages",
   state: "resting",
 };
+const archived_routine = {
+  ...routine,
+  id: "88888888-8888-4888-8888-888888888888",
+  direction: "Write one line",
+  minimum_text: "Open notes",
+  normal_text: "Write a short reflection",
+  state: "archived",
+};
 const body_category = {
   id: routine.goal_category_id,
   category_template_id: 1,
@@ -93,7 +101,78 @@ function expect_routine_queries_invalidated(query_client, expected_call_count) {
   expect(query_client.invalidateQueries).toHaveBeenNthCalledWith(expected_call_count, { queryKey: ["routine", routine_id], refetchType: "none" });
 }
 
+function create_deferred() {
+  let reject_promise;
+  let resolve_promise;
+  const promise = new Promise((resolve, reject) => {
+    reject_promise = reject;
+    resolve_promise = resolve;
+  });
+
+  return { promise, reject: reject_promise, resolve: resolve_promise };
+}
+
 describe("RoutineManager", () => {
+  it("summarizes active, resting, and archived promises in the archive evidence panel", async () => {
+    render_manager({
+      list_routines: vi.fn().mockResolvedValue([routine, reading_routine, archived_routine]),
+    });
+
+    const summary_region = await screen.findByRole("region", { name: "기록실 요약" });
+
+    expect(within(summary_region).getByText("지금까지 남긴 약속")).toBeVisible();
+    expect(await within(summary_region).findByText("3")).toBeVisible();
+    await waitFor(() => expect(within(summary_region).getAllByText("1")).toHaveLength(3));
+    expect(within(summary_region).getByText("지금 시작 가능")).toBeVisible();
+    expect(within(summary_region).getByText("쉬는 중")).toBeVisible();
+    expect(within(summary_region).getByText("보관됨")).toBeVisible();
+    expect(within(summary_region).getByText("바로 이어갈 수 있는 약속이 1개 있어요.")).toBeVisible();
+  });
+
+  it("keeps the archive evidence panel useful when no promises exist", async () => {
+    render_manager({
+      list_routines: vi.fn().mockResolvedValue([]),
+    });
+
+    const summary_region = await screen.findByRole("region", { name: "기록실 요약" });
+
+    expect(within(summary_region).getAllByText("0")).toHaveLength(4);
+    expect(within(summary_region).getByText("쉬는 약속도 기록실에 남아 다시 꺼낼 수 있어요.")).toBeVisible();
+  });
+
+  it("shows Korean loading, empty, error, and retry states", async () => {
+    const user = userEvent.setup();
+    const deferred_routines = create_deferred();
+    const list_goal_categories = vi.fn()
+      .mockRejectedValueOnce(new Error("category load failed"))
+      .mockResolvedValueOnce([]);
+    const get_category_templates = vi.fn()
+      .mockRejectedValueOnce(new Error("template load failed"))
+      .mockResolvedValueOnce([]);
+    const list_routines = vi.fn()
+      .mockReturnValueOnce(deferred_routines.promise)
+      .mockResolvedValueOnce([]);
+    render_manager({ get_category_templates, list_goal_categories, list_routines });
+
+    expect(await screen.findByText("분류를 불러오고 있습니다.")).toBeVisible();
+    expect(screen.getByText("약속을 불러오고 있습니다.")).toBeVisible();
+
+    deferred_routines.reject(new Error("routine load failed"));
+    expect(await screen.findByText("분류 목록을 불러오지 못했습니다.")).toBeVisible();
+    expect(screen.getByText("분류 이름을 불러오지 못했습니다.")).toBeVisible();
+    expect(await screen.findByText("약속 목록을 불러오지 못했습니다.")).toBeVisible();
+
+    const retry_buttons = screen.getAllByRole("button", { name: "다시 시도" });
+    await user.click(retry_buttons[0]);
+    await user.click(retry_buttons[1]);
+    await user.click(retry_buttons[2]);
+
+    await waitFor(() => expect(list_goal_categories).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(get_category_templates).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("아직 만든 약속이 없습니다.")).toBeVisible();
+    expect(list_routines).toHaveBeenCalledTimes(2);
+  });
+
   it("groups promises by category and keeps routine details inside the Promises view", async () => {
     const user = userEvent.setup();
     render_manager({
@@ -106,11 +185,15 @@ describe("RoutineManager", () => {
     const reading_group = await screen.findByRole("group", { name: /Reading/ });
 
     expect(within(body_group).getByRole("button", { name: /Drink water after breakfast/ })).toBeInTheDocument();
+    expect(within(body_group).getByText("A steady base / 활성 / 1개 약속")).toBeVisible();
+    expect(within(body_group).getByText("활성 / 주 3회")).toBeVisible();
     expect(within(reading_group).getByRole("button", { name: /Read before bed/ })).toBeInTheDocument();
+    expect(within(reading_group).getByText("Quiet pages / 휴식 중 / 1개 약속")).toBeVisible();
+    expect(within(reading_group).getByText("휴식 중 / 주 3회")).toBeVisible();
 
     await user.click(within(reading_group).getByRole("button", { name: /Read before bed/ }));
 
-    expect(await screen.findByRole("heading", { name: "Routine detail" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "약속 상세" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("Read before bed")).toBeInTheDocument();
   });
 
@@ -121,17 +204,17 @@ describe("RoutineManager", () => {
     });
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
+    await screen.findByRole("heading", { name: "약속 상세" });
 
-    const recent_records_link = screen.getByRole("link", { name: "Recent records" });
+    const recent_records_link = screen.getByRole("link", { name: "최근 기록" });
     expect(recent_records_link).toHaveAttribute("href", "#routine-recent-records");
 
-    const records_region = screen.getByRole("region", { name: "Recent records" });
-    expect(within(records_region).getByRole("link", { name: "Open record from 2026-07-30 09:15" })).toHaveAttribute(
+    const records_region = screen.getByRole("region", { name: "최근 기록" });
+    expect(within(records_region).getByRole("link", { name: "2026-07-30 09:15 기록 열기" })).toHaveAttribute(
       "href",
       "#routine-record-77777777-7777-4777-8777-777777777777",
     );
-    expect(within(records_region).getByText("continued / minimum kept")).toBeVisible();
+    expect(within(records_region).getByText("계속 실천함 / 최소 약속 지킴")).toBeVisible();
     expect(within(records_region).getByText("Kitchen counter")).toBeVisible();
   });
 
@@ -146,11 +229,11 @@ describe("RoutineManager", () => {
 
     const body_group = await screen.findByRole("group", { name: /Body/ });
 
-    await user.click(within(body_group).getByRole("button", { name: "Rest category" }));
+    await user.click(within(body_group).getByRole("button", { name: "분류 휴식" }));
     await waitFor(() => expect(client.update_goal_category_state).toHaveBeenCalledWith(body_category.id, "resting"));
-    await user.click(within(body_group).getByRole("button", { name: "Activate category" }));
+    await user.click(within(body_group).getByRole("button", { name: "분류 활성화" }));
     await waitFor(() => expect(client.update_goal_category_state).toHaveBeenCalledWith(body_category.id, "active"));
-    await user.click(within(body_group).getByRole("button", { name: "Archive category" }));
+    await user.click(within(body_group).getByRole("button", { name: "분류 보관" }));
 
     await waitFor(() => expect(client.update_goal_category_state).toHaveBeenCalledWith(body_category.id, "archived"));
     expect(client.archive_routine).not.toHaveBeenCalled();
@@ -162,10 +245,10 @@ describe("RoutineManager", () => {
     const { client, query_client } = render_manager();
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
-    await user.clear(screen.getByLabelText("Frequency per week"));
-    await user.type(screen.getByLabelText("Frequency per week"), "5");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByRole("heading", { name: "약속 상세" });
+    await user.clear(screen.getByLabelText("일주일 횟수"));
+    await user.type(screen.getByLabelText("일주일 횟수"), "5");
+    await user.click(screen.getByRole("button", { name: "변경 저장" }));
     await waitFor(() => expect(client.update_routine).toHaveBeenCalledWith(routine_id, {
       direction: "Drink water after breakfast",
       minimum_text: "One sip",
@@ -174,36 +257,58 @@ describe("RoutineManager", () => {
     }));
     expect_routine_queries_invalidated(query_client, 2);
 
-    await user.click(screen.getByRole("button", { name: "Archive routine" }));
+    await user.click(screen.getByRole("button", { name: "약속 보관" }));
     await waitFor(() => expect(client.archive_routine).toHaveBeenCalledWith(routine_id));
     expect_routine_queries_invalidated(query_client, 4);
-    await user.click(screen.getByRole("button", { name: "Restore routine" }));
+    await user.click(screen.getByRole("button", { name: "약속 복구" }));
     await waitFor(() => expect(client.restore_routine).toHaveBeenCalledWith(routine_id));
     expect_routine_queries_invalidated(query_client, 6);
   });
 
-  it("starts an active routine and moves it through rest and activation", async () => {
+  it("starts an active routine and blocks conflicting commands after execution opens", async () => {
     const user = userEvent.setup();
     const { client, query_client } = render_manager();
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
+    await screen.findByRole("heading", { name: "약속 상세" });
 
-    await user.click(screen.getByRole("button", { name: "Start execution" }));
+    await user.click(screen.getByRole("button", { name: "지금 작게 시작하기" }));
     await waitFor(() => expect(client.start_routine_execution).toHaveBeenCalledWith(routine_id));
     expect_routine_queries_invalidated(query_client, 2);
-    expect(screen.getByText("Execution started. Complete or abandon it before changing this routine.")).toBeVisible();
+    expect(screen.getByText("약속을 시작했습니다. 완료하거나 포기하기 전까지 이 약속은 바꿀 수 없습니다.")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Rest routine" }));
-    await waitFor(() => expect(client.rest_routine).toHaveBeenCalledWith(routine_id));
-    expect_routine_queries_invalidated(query_client, 4);
-    expect(screen.getByRole("button", { name: "Start execution" })).toBeDisabled();
-    expect(screen.getByText("Resting routines cannot be started. Activate this routine before starting a new execution.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "변경 저장" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "지금 작게 시작하기" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "약속 쉬기" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "약속 보관" })).toBeDisabled();
+    expect(client.rest_routine).not.toHaveBeenCalled();
+    expect(client.activate_routine).not.toHaveBeenCalled();
+  });
 
-    await user.click(screen.getByRole("button", { name: "Activate routine" }));
-    await waitFor(() => expect(client.activate_routine).toHaveBeenCalledWith(routine_id));
-    expect_routine_queries_invalidated(query_client, 6);
-    expect(screen.getByRole("button", { name: "Start execution" })).toBeEnabled();
+  it("keeps another routine available after an execution starts", async () => {
+    const user = userEvent.setup();
+    const active_reading_routine = { ...reading_routine, state: "active" };
+    render_manager({
+      get_routine: vi.fn((selected_id) => Promise.resolve(
+        selected_id === routine_id ? routine : active_reading_routine
+      )),
+      list_goal_categories: vi.fn().mockResolvedValue([body_category, reading_category]),
+      list_routines: vi.fn().mockResolvedValue([routine, active_reading_routine]),
+    });
+
+    await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
+    await screen.findByDisplayValue("Drink water after breakfast");
+    await user.click(screen.getByRole("button", { name: "지금 작게 시작하기" }));
+    expect(await screen.findByText("약속을 시작했습니다. 완료하거나 포기하기 전까지 이 약속은 바꿀 수 없습니다.")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: /Read before bed/ }));
+    await screen.findByDisplayValue("Read before bed");
+
+    expect(screen.queryByText("약속을 시작했습니다. 완료하거나 포기하기 전까지 이 약속은 바꿀 수 없습니다.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "변경 저장" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "지금 작게 시작하기" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "약속 쉬기" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "약속 보관" })).toBeEnabled();
   });
 
   it("keeps archived routines visibly blocked from starting", async () => {
@@ -213,11 +318,11 @@ describe("RoutineManager", () => {
     });
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
+    await screen.findByRole("heading", { name: "약속 상세" });
 
-    expect(screen.getByRole("button", { name: "Start execution" })).toBeDisabled();
-    expect(screen.getByText("Archived routines cannot be started. Restore this routine before starting a new execution.")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Restore routine" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "지금 작게 시작하기" })).toBeDisabled();
+    expect(screen.getByText("보관된 약속은 시작할 수 없습니다. 복구한 뒤 실행하세요.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "약속 복구" })).toBeEnabled();
   });
 
   it("explains update conflicts and review-required routine edits", async () => {
@@ -231,14 +336,14 @@ describe("RoutineManager", () => {
     });
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
+    await screen.findByRole("heading", { name: "약속 상세" });
 
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
-    const review_error_status = await screen.findByText("루틴을 다시 검토한 후 변경을 시도하세요.");
+    await user.click(screen.getByRole("button", { name: "변경 저장" }));
+    const review_error_status = await screen.findByText("약속을 다시 검토한 뒤 변경을 시도하세요.");
     expect(review_error_status).toHaveAttribute("role", "status");
 
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
-    const conflict_error_status = await screen.findByText("진행 중인 실행을 완료하거나 포기한 후 다시 시도하세요.");
+    await user.click(screen.getByRole("button", { name: "변경 저장" }));
+    const conflict_error_status = await screen.findByText("진행 중인 실행을 완료하거나 포기한 뒤 다시 시도하세요.");
     expect(conflict_error_status).toHaveAttribute("role", "status");
   });
 
@@ -249,10 +354,10 @@ describe("RoutineManager", () => {
     render_manager({ update_routine: vi.fn().mockRejectedValue(review_error) }, { on_review_required });
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
-    await user.clear(screen.getByLabelText("Minimum promise"));
-    await user.type(screen.getByLabelText("Minimum promise"), "Two sips");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByRole("heading", { name: "약속 상세" });
+    await user.clear(screen.getByLabelText("최소 약속"));
+    await user.type(screen.getByLabelText("최소 약속"), "Two sips");
+    await user.click(screen.getByRole("button", { name: "변경 저장" }));
 
     await waitFor(() => expect(on_review_required).toHaveBeenCalledWith({
       routine,
@@ -273,10 +378,10 @@ describe("RoutineManager", () => {
     });
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
-    await user.click(screen.getByRole("button", { name: "Archive routine" }));
+    await screen.findByRole("heading", { name: "약속 상세" });
+    await user.click(screen.getByRole("button", { name: "약속 보관" }));
 
-    const conflict_error_status = await screen.findByText("진행 중인 실행을 완료하거나 포기한 후 다시 시도하세요.");
+    const conflict_error_status = await screen.findByText("진행 중인 실행을 완료하거나 포기한 뒤 다시 시도하세요.");
     expect(conflict_error_status).toHaveAttribute("role", "status");
   });
 
@@ -285,16 +390,35 @@ describe("RoutineManager", () => {
     const { client } = render_manager();
 
     await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
-    await screen.findByRole("heading", { name: "Routine detail" });
-    const frequency_input = screen.getByRole("spinbutton", { name: "Frequency per week" });
+    await screen.findByRole("heading", { name: "약속 상세" });
+    const frequency_input = screen.getByRole("spinbutton", { name: "일주일 횟수" });
 
     await user.clear(frequency_input);
     await user.type(frequency_input, "8");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await user.click(screen.getByRole("button", { name: "변경 저장" }));
 
     expect(client.update_routine).not.toHaveBeenCalled();
     expect(frequency_input).toHaveAttribute("aria-invalid", "true");
-    expect(frequency_input).toHaveAccessibleDescription("Frequency per week must be between 1 and 7.");
-    expect(screen.getByText("Frequency per week must be between 1 and 7.")).toBeVisible();
+    expect(frequency_input).toHaveAccessibleDescription("일주일 횟수는 1회부터 7회 사이여야 합니다.");
+    expect(screen.getByText("일주일 횟수는 1회부터 7회 사이여야 합니다.")).toBeVisible();
+  });
+
+  it("disables conflicting routine commands while a lifecycle mutation is pending", async () => {
+    const user = userEvent.setup();
+    const deferred_archive = create_deferred();
+    render_manager({
+      archive_routine: vi.fn().mockReturnValue(deferred_archive.promise),
+    });
+
+    await user.click(await screen.findByRole("button", { name: /Drink water after breakfast/ }));
+    await screen.findByRole("heading", { name: "약속 상세" });
+    await user.click(screen.getByRole("button", { name: "약속 보관" }));
+
+    expect(screen.getByRole("button", { name: "변경 저장" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "지금 작게 시작하기" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "약속 쉬기" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "약속 보관" })).toBeDisabled();
+
+    deferred_archive.resolve({ ...routine, state: "archived" });
   });
 });

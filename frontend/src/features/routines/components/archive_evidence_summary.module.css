@@ -1,0 +1,120 @@
+.panel {
+  display: grid;
+  gap: var(--layout-gap-section);
+  min-width: 0;
+}
+
+.hero {
+  background: var(--color-sand-panel);
+  border: 1px solid var(--color-decorative-ring);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-surface);
+  display: grid;
+  gap: var(--layout-gap-compact);
+  min-width: 0;
+  padding: var(--layout-padding-surface);
+}
+
+.caption,
+.copy,
+.observation {
+  line-height: var(--line-height-body);
+  margin: 0;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+
+.caption {
+  color: var(--color-secondary);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+}
+
+.total {
+  align-items: baseline;
+  color: var(--color-archive-green);
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.total strong {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+.total span {
+  font-size: var(--font-size-subtitle);
+  font-weight: 800;
+}
+
+.copy {
+  color: var(--color-secondary);
+  font-size: var(--font-size-small);
+}
+
+.metric_grid {
+  display: grid;
+  gap: var(--layout-gap-default);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+.metric {
+  border: 1px solid var(--color-decorative-ring);
+  border-radius: var(--radius-control);
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.metric span {
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+}
+
+.metric dd {
+  color: var(--color-archive-green);
+  font-size: var(--font-size-subtitle);
+  font-weight: 800;
+  line-height: var(--line-height-title);
+  margin: 0;
+}
+
+.metric dt {
+  color: var(--color-secondary);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+
+.active {
+  background: var(--color-archive-green-soft);
+}
+
+.resting {
+  background: var(--color-peach-panel);
+}
+
+.archived {
+  background: var(--color-sage);
+}
+
+.observation {
+  background: var(--color-archive-green-strong);
+  border-radius: var(--radius-card);
+  color: var(--color-ink-on-dark);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  padding: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .metric_grid {
+    grid-template-columns: 1fr;
+  }
+}

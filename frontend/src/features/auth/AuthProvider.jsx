@@ -7,7 +7,15 @@ import { get_supabase_client } from "../../lib/supabase_client.js";
 import { send_email_otp, verify_email_otp } from "./auth_service.js";
 import { AuthContext } from "./auth_context.js";
 
-export function AuthProvider({ children, supabase_client = get_supabase_client() }) {
+export function AuthProvider({ auth_value = null, children, supabase_client }) {
+  if (auth_value !== null) {
+    return <AuthContext.Provider value={auth_value}>{children}</AuthContext.Provider>;
+  }
+
+  return <RealAuthProvider supabase_client={supabase_client ?? get_supabase_client()}>{children}</RealAuthProvider>;
+}
+
+function RealAuthProvider({ children, supabase_client }) {
   const [session, set_session] = useState(null);
   const [is_loading, set_is_loading] = useState(true);
   const subscription_ref = useRef(null);

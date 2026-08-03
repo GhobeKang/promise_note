@@ -3,6 +3,7 @@
 > 상태: 제품 방향 초안  
 > 작성일: 2026-07-22  
 > 목적: 결정체 중심 운동 인증 앱을, 작게 시작하고 자연스럽게 더 이어가는 경험을 기록하는 루틴 관리 앱으로 전환하기 위한 기준을 정의한다.
+> UI 콘셉트북: [`PROMISE_ARCHIVE_UI_CONCEPT_BOOK.md`](./PROMISE_ARCHIVE_UI_CONCEPT_BOOK.md)
 
 ## 1. 한 문장 정의
 

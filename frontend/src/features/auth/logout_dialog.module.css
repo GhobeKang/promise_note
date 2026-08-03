@@ -1,0 +1,52 @@
+.section {
+  display: inline-flex;
+}
+
+.dialog {
+  background: var(--color-surface);
+  border: 1px solid var(--color-decorative-ring);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-surface);
+  color: var(--color-primary);
+  inline-size: min(calc(100vw - var(--space-8)), calc(var(--control-height) * 7));
+  margin: auto;
+  max-inline-size: 100%;
+  padding: var(--layout-padding-surface);
+}
+
+.dialog_content {
+  display: grid;
+  gap: var(--layout-gap-section);
+}
+
+.heading {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-observation);
+  font-weight: 600;
+  line-height: var(--line-height-title);
+  margin: 0;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.message {
+  color: var(--color-secondary);
+  line-height: var(--line-height-body);
+  margin: 0;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: keep-all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--layout-gap-compact);
+}
+
+.action_button {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: var(--space-3);
+  word-break: keep-all;
+}

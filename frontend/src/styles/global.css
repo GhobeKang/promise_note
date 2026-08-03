@@ -3,9 +3,26 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { min-height: 100%; color-scheme: light; background: var(--color-canvas); }
-body { margin: 0; min-width: 320px; min-height: 100dvh; color: var(--color-primary); background: var(--color-canvas); font-family: "Pretendard", system-ui, sans-serif; font-size: var(--font-size-body); line-height: var(--line-height-body); text-rendering: optimizeLegibility; }
-button, input { font: inherit; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  color: var(--color-primary);
+  background: var(--color-canvas);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  letter-spacing: var(--letter-spacing-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+  text-wrap: pretty;
+  word-break: keep-all;
+}
+button, input, textarea, select { font: inherit; letter-spacing: inherit; }
 button { min-height: var(--control-height); }
+p, h1, h2, h3, h4, h5, h6 { margin-block: 0; }
+h1, h2, h3, h4, h5, h6 { letter-spacing: var(--letter-spacing-title); line-height: var(--line-height-title); text-wrap: balance; }
+p, li, label, legend { overflow-wrap: break-word; word-break: keep-all; }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 #root { min-height: 100dvh; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
